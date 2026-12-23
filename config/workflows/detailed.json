@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "detailed",
+  "name": "Kiểm soát chi tiết",
+  "base": "detailed",
+  "interaction": {
+    "guidance": "standard",
+    "questions": "single",
+    "summary": "full",
+    "suggestions": true,
+    "progress": "full"
+  },
+  "inputs": {
+    "prefer_provided_assets": true,
+    "prefer_provided_voice": true
+  },
+  "approvals": {
+    "plan": "separate",
+    "images": true,
+    "voice": true,
+    "segments": "individual",
+    "assembly_preview": true,
+    "composite": true
+  }
+}

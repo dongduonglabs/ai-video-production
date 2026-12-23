@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Xem trước</title>
+<style>
+:root{--bg:#14161a;--panel:#1e2127;--line:#343942;--ink:#eceef1;--dim:#a3abb8;--fail:#ff8078;--warn:#f5c04f;--pass:#6fd39a;--focus:#7db7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:20px 0 8px}
+.dim{color:var(--dim)}.fail{color:var(--fail)}.warning,.outdated,.none{color:var(--warn)}.pass{color:var(--pass)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;align-items:start}
+#stage{padding:16px 20px;position:sticky;top:0}
+#films{display:flex;gap:16px;margin:0 auto}
+figure{margin:0;min-width:0}figcaption{font-size:13px;color:var(--dim);padding:4px 0;display:flex;justify-content:space-between;gap:12px}
+.frame{position:relative;background:#000}
+video{display:block;width:100%;height:auto;background:#000}
+.zone{position:absolute;left:0;right:0;display:none;pointer-events:none}
+.zones .zone{display:block}.cap{background:rgba(245,192,79,.28)}.app{background:rgba(255,90,80,.24)}
+/* The running time has a row of its own and equal-width digits, so nothing beside it moves. */
+#now{display:flex;justify-content:space-between;gap:12px;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#play{min-width:4.6em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--dim)}button[aria-pressed=true]{border-color:var(--focus)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#track{position:relative;margin-top:12px}
+#seek{width:100%;margin:0;accent-color:var(--focus)}
+#marks{position:relative;height:12px}
+#marks i{position:absolute;top:0;width:3px;height:12px;background:var(--dim)}#marks i.fail{background:var(--fail)}#marks i.warning{background:var(--warn)}
+aside{border-left:1px solid var(--line);padding:0 20px 32px;min-width:0}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+li button{padding:2px 8px;margin:4px 4px 0 0;font-variant-numeric:tabular-nums}
+.row{display:block;width:100%;text-align:left;border:0;background:none;padding:0}
+.on{background:var(--panel)}
+#sheets{padding:0 20px 32px}#sheets img{max-width:100%;display:block;margin-bottom:16px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{position:static}aside{border-left:0}}
+@media(max-width:600px){#films{flex-direction:column}figure{flex:none!important;width:100%;max-width:calc(62vh*var(--shape));margin:0 auto}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><span id="verdict"></span><span class="dim">Trang này chỉ để xem. Trả lời duyệt hoặc cần sửa trong trò chuyện.</span></header>
+<main>
+<section id="stage">
+<div id="films"></div>
+<div id="track"><div id="marks"></div><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Vị trí trong video"></div>
+<div id="now" class="dim"><span id="clock"></span><span id="scene"></span></div>
+<div class="bar">
+<button id="play">Phát</button><button id="back" aria-label="Lùi một khung">−1 khung</button><button id="next" aria-label="Tới một khung">+1 khung</button>
+<select id="rate" aria-label="Tốc độ"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select>
+<button id="loop" aria-pressed="false">Lặp cảnh</button><button id="zones" aria-pressed="false">Vùng an toàn</button>
+<select id="sound" aria-label="Nghe tiếng của"></select><select id="source" aria-label="Chọn video"></select>
+</div>
+<p id="error" class="fail" role="alert"></p>
+</section>
+<aside id="side"></aside>
+</main>
+<section id="sheets"></section>
+<script>
+"use strict";
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+const clock = t => Math.floor(t / 60) + ":" + (t % 60).toFixed(2).padStart(5, "0");
+const show = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+const vnum = (n, d = 1) => n == null ? "?" : n.toFixed(d).replace(".", ",");
+let videos = [], length = 0, loop = null, current = null;
+
+document.title = "Xem trước " + D.slug;
+$("title").textContent = D.slug;
+const names = {pass: "PASS phần đo được", warning: "WARNING", fail: "FAIL", outdated: "Báo cáo đã cũ, cần kiểm tra lại", none: "Chưa kiểm tra chất lượng"};
+$("verdict").textContent = names[D.report.verdict]; $("verdict").className = D.report.verdict;
+
+function lead() { return videos.reduce((a, b) => (b.duration || 0) > (a.duration || 0) ? b : a, videos[0]); }
+function load(list, heard = 0) {
+  pause();
+  $("films").replaceChildren(); $("sound").replaceChildren(); $("error").textContent = "";
+  videos = list.map((film, n) => {
+    const fig = el("figure"), frame = el("div", null, "frame"), v = el("video"), cap = el("figcaption");
+    v.src = film.src; v.preload = "auto"; v.playsInline = true; v.muted = n !== heard;
+    v.addEventListener("loadedmetadata", () => { length = Math.max(...videos.map(x => x.duration || 0)); $("seek").max = length; marks(); tick(); });
+    v.addEventListener("error", () => { $("error").textContent = "Không mở được " + film.label + (film.ratio ? " " + film.ratio : "") + ". Tạo lại trang nếu tệp vừa đổi."; });
+    v.addEventListener("ended", () => { if (v === lead()) pause(); });
+    v.shape = film.ratio ? film.ratio.split("x").reduce((a, b) => a / b) : 16 / 9;
+    frame.append(v);
+    if (film.ratio) {
+      const band = (cls, a, b) => { const z = el("div", null, "zone " + cls); z.style.top = a * 100 + "%"; z.style.height = (b - a) * 100 + "%"; frame.append(z); };
+      band("cap", ...D.caption[film.ratio]);
+      if (film.ratio === "9x16") { band("app", 0, .15); band("app", .8, 1); }
+    }
+    cap.append(el("span", film.label + (film.ratio ? " · " + film.ratio.replace("x", ":") : "")));
+    if (film.duration) cap.append(el("span", vnum(film.duration) + "s · " + vnum(film.bytes / 1e6) + " MB"));
+    fig.append(frame, cap); $("films").append(fig);
+    const o = el("option", "Tiếng: " + film.label + " " + (film.ratio || "")); o.value = n; $("sound").append(o);
+    return v;
+  });
+  // Every picture gets the same height: width is shared by shape.
+  const shape = () => { let sum = 0; videos.forEach(v => { const r = v.videoWidth / v.videoHeight || v.shape, fig = v.closest("figure"); sum += r; v.style.aspectRatio = r; fig.style.flex = r + " 1 0"; fig.style.setProperty("--shape", r); }); $("films").style.maxWidth = "calc(min(62vh,680px) * " + sum + " + " + 16 * (videos.length - 1) + "px)"; };
+  shape(); videos.forEach(v => v.addEventListener("loadedmetadata", shape));
+  $("sound").value = heard; $("sound").hidden = list.length < 2;
+}
+function seek(t) { t = Math.min(Math.max(t, 0), length || 0); videos.forEach(v => { v.currentTime = Math.min(t, v.duration || t); }); $("seek").value = t; tick(t); }
+function play() { videos.forEach(v => { if (v.currentTime < (v.duration || 0) - .05) v.play().catch(e => { $("error").textContent = "Trình duyệt chưa cho phát: " + e.message; }); }); $("play").textContent = "Dừng"; }
+function pause() { videos.forEach(v => v.pause()); $("play").textContent = "Phát"; }
+function toggle() { videos.some(v => !v.paused) ? pause() : (videos.length && lead().currentTime >= length - .05 && seek(0), play()); }
+function tick(at) {
+  const main = videos.length ? lead() : null; if (!main) return;
+  const t = typeof at === "number" ? at : main.currentTime;
+  if (!main.paused) videos.forEach(v => { if (v !== main && !v.paused && Math.abs(v.currentTime - t) > .08) v.currentTime = t; });
+  if (loop && (t >= loop.end - .03 || t < loop.start - .2) && !main.paused) seek(loop.start);
+  if (document.activeElement !== $("seek") || !main.paused) $("seek").value = t;
+  const s = films() && D.scenes.find(x => t >= x.start - .001 && t < x.end);
+  show("clock", clock(main.paused ? t : Math.floor(t * 10) / 10) + " / " + clock(length));    // calmer while playing, exact when paused
+  show("scene", s ? "Cảnh " + s.id : "");
+  if (s !== current) { document.querySelectorAll("[data-scene]").forEach(n => n.classList.toggle("on", !!s && n.dataset.scene === s.id)); current = s; }
+}
+const films = () => /^(film|old)/.test($("source").value);
+function marks() {
+  $("marks").replaceChildren(); if (!films() || !length) return;
+  const put = (t, cls, text) => { const i = el("i", null, cls); i.style.left = "calc(" + Math.min(t / length, 1) * 100 + "% - 1px)"; i.title = text; $("marks").append(i); };
+  D.scenes.forEach(s => put(s.start, "", "Cảnh " + s.id));
+  D.report.findings.forEach(f => { if (f.time != null && !f.accepted) put(f.time, f.level, f.title); });
+}
+function go(t) { if (!films()) { $("source").value = "film"; choose(); } const jump = () => seek(t); videos.every(v => v.readyState > 0) ? jump() : videos.forEach(v => v.addEventListener("loadedmetadata", jump, {once: true})); $("stage").scrollIntoView({block: "nearest"}); }
+function choose() {
+  const value = $("source").value;
+  loop = null; $("loop").setAttribute("aria-pressed", "false");
+  if (value === "film") load(D.films);
+  else if (value.startsWith("old")) load([D.old, D].map(d => d.films.find(f => f.ratio === value.slice(4))), 1);
+  else load([D.clips[+value]]);
+}
+const option = (value, text) => { const o = el("option", text); o.value = value; $("source").append(o); };
+if (D.films.length) option("film", "Cả video");
+if (D.old) D.films.filter(f => D.old.films.some(o => o.ratio === f.ratio)).forEach(f => option("old " + f.ratio, D.old.label + " cạnh bản hiện tại · " + f.ratio.replace("x", ":")));
+D.clips.forEach((c, n) => option(n, c.label));
+
+function list(title, rows) { if (!rows.length) return; $("side").append(el("h2", title)); const u = el("ul"); u.append(...rows); $("side").append(u); }
+const jumpTo = (t, text) => { const b = el("button", text); b.onclick = () => go(t); return b; };
+if (D.old) {
+  const c = D.old.changes, out = [];
+  out.push(el("li", "Thời lượng: " + vnum(c.duration[0]) + "s → " + vnum(c.duration[1]) + "s"));
+  D.old.films.forEach(f => out.push(el("li", D.old.label + " " + f.ratio + ": " + vnum(f.loudness) + " LUFS")));
+  const sc = [["thêm", c.scenes.added], ["bỏ", c.scenes.removed], ["sửa", Object.keys(c.scenes.edited)]].filter(x => x[1].length).map(x => x[0] + " cảnh " + x[1].join(", "));
+  out.push(el("li", "Cảnh: " + (sc.join("; ") || "không đổi") + (c.scenes.moved ? "; đổi thứ tự" : "")));
+  if (c.documents.length) out.push(el("li", "Tài liệu đổi: " + c.documents.join(", ")));
+  out.push(el("li", c.files + " tệp khác nhau"));
+  if (D.old.missing.length) out.push(el("li", "Không còn video cũ khổ " + D.old.missing.join(", ") + ". Phiên bản nhẹ chỉ ghi mã kiểm tra.", "warning"));
+  list("So với " + D.old.label, out);
+}
+if (D.report.note) list("Báo cáo", [el("li", D.report.note)]);
+if (D.report.outdated && D.report.outdated.length) list("Đã đổi sau báo cáo", D.report.outdated.map(x => el("li", x)));
+list("Lỗi và cảnh báo", D.report.findings.map(f => {
+  const li = el("li"); li.append(el("strong", f.accepted ? "Đã chấp nhận" : f.level === "fail" ? "Fail" : "Warning", f.accepted ? "dim" : f.level), " " + D.groups[f.group] + (f.ratio ? " " + f.ratio : "") + ". " + f.title);
+  li.append(el("div", (f.impact || "") + " " + (f.accepted || f.fix), "dim"));
+  if (f.time != null) li.append(jumpTo(f.time, clock(f.time)));
+  return li;
+}));
+list("Chưa kiểm tra", D.report.not_checked.map(s => el("li", D.groups[s.group] + (s.ratio ? " " + s.ratio : "") + ". " + s.title + ". " + s.reason)));
+list("Cần bạn xem và nghe", (D.report.manual || []).map(m => { const li = el("li"); li.append(el("strong", m.title), ". " + m.look_for, el("br")); m.times.forEach(t => li.append(jumpTo(t.time, t.scene))); return li; }));
+list("Phân đoạn", D.segments.map(s => { const li = el("li"), b = el("button", s.id + " · " + clock(s.start) + "–" + clock(s.end), "row"); b.onclick = () => go(s.start); li.append(b); return li; }));
+list("Cảnh", D.scenes.map(s => { const li = el("li"), b = el("button", clock(s.start) + " · " + s.name, "row"); li.dataset.scene = s.id; b.onclick = () => go(s.start); li.append(b); return li; }));
+const sheet = (src, text) => { const i = el("img"); i.src = src; i.alt = text; i.loading = "lazy"; $("sheets").append(el("h2", text), i); };
+Object.entries(D.sheets).forEach(([r, src]) => { if (D.old && D.old.sheets[r]) sheet(D.old.sheets[r], "Contact sheet " + r + " · " + D.old.label); sheet(src, "Contact sheet " + r); });
+
+$("play").onclick = toggle;
+$("back").onclick = () => { pause(); seek(lead().currentTime - 1 / 30); };
+$("next").onclick = () => { pause(); seek(lead().currentTime + 1 / 30); };
+$("seek").oninput = e => seek(+e.target.value);
+$("rate").onchange = e => videos.forEach(v => { v.playbackRate = +e.target.value; });
+$("sound").onchange = e => videos.forEach((v, n) => { v.muted = n !== +e.target.value; });
+$("source").onchange = () => { choose(); $("rate").value = "1"; };
+$("zones").onclick = e => { const on = document.body.classList.toggle("zones"); e.target.setAttribute("aria-pressed", on); };
+$("loop").onclick = e => { loop = loop ? null : (current || (length ? {start: 0, end: length} : null)); e.target.setAttribute("aria-pressed", !!loop); };
+document.addEventListener("keydown", e => {
+  if (/^(SELECT|BUTTON|INPUT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === "Space") { e.preventDefault(); toggle(); }
+  if (e.code === "ArrowLeft") seek(lead().currentTime - 1);
+  if (e.code === "ArrowRight") seek(lead().currentTime + 1);
+});
+(function frame() { tick(); requestAnimationFrame(frame); })();
+choose();
+</script>
+</body>
+</html>

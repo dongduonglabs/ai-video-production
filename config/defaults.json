@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "language": "vi",
+  "font": "Montserrat-ExtraBold.ttf",
+  "formats": [
+    "16x9",
+    "9x16"
+  ],
+  "voice": "vi-VN-HoaiMyNeural",
+  "voice_rate": "+0%",
+  "music": "ask",
+  "bgm_volume": 0.12,
+  "lufs": -14,
+  "subtitles": "burn-in+srt",
+  "subtitle_color": "white",
+  "outline": "black",
+  "max_lines": 2,
+  "subtitle_position": "safe-zone",
+  "resolution": "1080p",
+  "fps": 30,
+  "container": "mp4",
+  "segment_review": true,
+  "consistent_character": true,
+  "thumbnail": true,
+  "cover": true
+}

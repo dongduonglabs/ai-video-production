@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.py text eol=lf
+# ZIP extractors may turn symlinks into plain files. Recreate them with setup.
+.agents/skills/* export-ignore
+.agents/skills/setup -export-ignore
+release/community.patch text eol=lf
+08_Licenses/Montserrat-OFL.txt text eol=lf

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "channel": "Việt Nam Thu Nhỏ",
+  "audience": "Gia đình",
+  "address": "Mình – bạn",
+  "tone": "Gần gũi và tò mò",
+  "format": "place",
+  "method": "C",
+  "style": "vibrant",
+  "duration_sec": 75,
+  "platforms": [
+    "tiktok"
+  ],
+  "formats": [
+    "9x16"
+  ],
+  "voice": "vi-VN-NamMinhNeural",
+  "voice_rate": "-5%",
+  "music": "external",
+  "review_images": true,
+  "segment_review": true
+}

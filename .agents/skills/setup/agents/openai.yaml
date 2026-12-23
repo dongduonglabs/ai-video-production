@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chuẩn bị máy làm video"
+  short_description: "Chuẩn bị thư mục và kiểm tra công cụ dựng video"
+  default_prompt: "Dùng $setup để chuẩn bị máy làm video và hỏi mình trước khi cài phần mềm."

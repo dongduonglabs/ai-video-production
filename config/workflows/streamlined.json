@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "streamlined",
+  "name": "Tinh gọn",
+  "base": "streamlined",
+  "interaction": {
+    "guidance": "concise",
+    "questions": "grouped",
+    "summary": "compact",
+    "suggestions": false,
+    "progress": "compact"
+  },
+  "inputs": {
+    "prefer_provided_assets": true,
+    "prefer_provided_voice": true
+  },
+  "approvals": {
+    "plan": "joint",
+    "images": false,
+    "voice": false,
+    "segments": "assembly",
+    "assembly_preview": true,
+    "composite": false
+  }
+}

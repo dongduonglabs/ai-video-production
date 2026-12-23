@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "base",
+    "interaction",
+    "inputs",
+    "approvals"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1
+    },
+    "base": {
+      "type": "string",
+      "enum": [
+        "guided",
+        "standard",
+        "streamlined",
+        "detailed"
+      ]
+    },
+    "interaction": {
+      "type": "object",
+      "required": [
+        "guidance",
+        "questions",
+        "summary",
+        "suggestions",
+        "progress"
+      ],
+      "properties": {
+        "guidance": {
+          "type": "string",
+          "enum": [
+            "detailed",
+            "standard",
+            "concise"
+          ]
+        },
+        "questions": {
+          "type": "string",
+          "enum": [
+            "single",
+            "grouped"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "enum": [
+            "full",
+            "compact"
+          ]
+        },
+        "suggestions": {
+          "type": "boolean"
+        },
+        "progress": {
+          "type": "string",
+          "enum": [
+            "full",
+            "compact"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "inputs": {
+      "type": "object",
+      "required": [
+        "prefer_provided_assets",
+        "prefer_provided_voice"
+      ],
+      "properties": {
+        "prefer_provided_assets": {
+          "type": "boolean"
+        },
+        "prefer_provided_voice": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "approvals": {
+      "type": "object",
+      "required": [
+        "plan",
+        "images",
+        "voice",
+        "segments",
+        "assembly_preview",
+        "composite"
+      ],
+      "properties": {
+        "plan": {
+          "type": "string",
+          "enum": [
+            "joint",
+            "separate"
+          ]
+        },
+        "images": {
+          "type": "boolean"
+        },
+        "voice": {
+          "type": "boolean"
+        },
+        "segments": {
+          "type": "string",
+          "enum": [
+            "individual",
+            "assembly"
+          ]
+        },
+        "assembly_preview": {
+          "type": "boolean",
+          "const": true
+        },
+        "composite": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

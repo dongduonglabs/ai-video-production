@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "qa.schema.json",
+  "title": "Báo cáo kiểm tra chất lượng (tmp/qa/report.json, tmp/qa/segment-NN.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "slug", "time", "stage", "targets", "verdict", "counts", "findings", "not_checked", "passed", "manual", "recheck", "scenes", "inputs"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "slug": {"type": "string"},
+    "time": {"type": "string", "description": "UTC, ISO 8601"},
+    "stage": {"enum": ["segment", "joined", "final"]},
+    "targets": {"type": "array", "items": {"type": "object"}},
+    "verdict": {"enum": ["pass", "warning", "fail"], "description": "Chỉ tính phần đo được. Mục manual không bao giờ tự đạt."},
+    "counts": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 0},
+      "required": ["fail", "warning", "accepted", "not_checked", "passed"]
+    },
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "not_checked": {"type": "array", "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "title", "reason", "ratio"],
+      "properties": {"group": {"$ref": "#/$defs/group"}, "title": {"type": "string"}, "reason": {"type": "string"}, "ratio": {"$ref": "#/$defs/ratio"}}
+    }},
+    "passed": {"type": "array", "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "title", "ratio"],
+      "properties": {"group": {"$ref": "#/$defs/group"}, "title": {"type": "string"}, "ratio": {"$ref": "#/$defs/ratio"}}
+    }},
+    "manual": {"type": "array", "description": "Phần cần người xem và nghe", "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "look_for", "times"],
+      "properties": {"title": {"type": "string"}, "look_for": {"type": "string"}, "times": {"type": "array", "items": {"type": "object"}}}
+    }},
+    "recheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "scenes"],
+      "properties": {"basis": {"type": "string"}, "scenes": {"type": "array", "items": {"type": "string"}}}
+    },
+    "scenes": {"type": "array", "items": {"type": "object"}},
+    "inputs": {"type": "object", "description": "Tệp đã kiểm tra và SHA-256. Khác đi thì báo cáo hết hiệu lực.", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+  },
+  "$defs": {
+    "group": {"enum": ["technical", "audio", "subtitles", "layout", "continuity"]},
+    "ratio": {"enum": ["16x9", "9x16", null]},
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "group", "code", "title", "impact", "fix", "ratio", "scene", "time", "end", "file", "value", "basis", "key"],
+      "properties": {
+        "level": {"enum": ["fail", "warning"]},
+        "group": {"$ref": "#/$defs/group"},
+        "code": {"type": "string"},
+        "title": {"type": "string"},
+        "impact": {"type": "string"},
+        "fix": {"type": "string"},
+        "ratio": {"$ref": "#/$defs/ratio"},
+        "scene": {"type": ["string", "null"]},
+        "time": {"type": ["number", "null"]},
+        "end": {"type": ["number", "null"]},
+        "file": {"type": ["string", "null"]},
+        "value": {},
+        "basis": {"type": "string", "description": "Mã nội dung làm căn cứ. Chấp nhận lỗi chỉ còn giá trị khi mã này giữ nguyên."},
+        "key": {"type": "string", "pattern": "^[0-9a-f]{10}$"},
+        "accepted": {"type": "string", "description": "Lý do người dùng chấp nhận"}
+      }
+    }
+  }
+}

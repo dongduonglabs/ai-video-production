@@ -1,0 +1,7 @@
+{
+  "env": {
+    "HYPERFRAMES_STANDALONE_CLI_VERSION": "0.10.46",
+    "HYPERFRAMES_NO_TELEMETRY": "1",
+    "DO_NOT_TRACK": "1"
+  }
+}

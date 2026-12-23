@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trạng thái sản xuất từng tập",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "slug",
+    "revision",
+    "updated_at",
+    "stage",
+    "step",
+    "status",
+    "blockers",
+    "resume_note",
+    "next_action",
+    "progress",
+    "suffix"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "stage": {
+      "enum": [
+        "brainstorm",
+        "plan",
+        "review",
+        "cook"
+      ]
+    },
+    "step": {
+      "enum": [
+        "research",
+        "brief",
+        "script",
+        "storyboard",
+        "review",
+        "assets",
+        "images",
+        "voice",
+        "segment",
+        "segment_review",
+        "assembly",
+        "preview",
+        "layout",
+        "render",
+        "review_output",
+        "final",
+        "export",
+        "exported",
+        "repair",
+        "voice_review",
+        "composite",
+        "plan_review"
+      ]
+    },
+    "status": {
+      "enum": [
+        "not_started",
+        "in_progress",
+        "awaiting_input",
+        "awaiting_approval",
+        "changes_requested",
+        "paused",
+        "blocked",
+        "failed",
+        "completed",
+        "exported"
+      ]
+    },
+    "hold": {
+      "enum": [
+        "paused",
+        "awaiting_input",
+        "changes_requested",
+        "blocked",
+        "failed"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "profile_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "template": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "formats": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "16x9",
+          "9x16"
+        ]
+      }
+    },
+    "verdict": {
+      "type": "string"
+    },
+    "documents": {
+      "type": "object",
+      "required": [
+        "research",
+        "brief",
+        "script",
+        "storyboard",
+        "review"
+      ],
+      "additionalProperties": {
+        "enum": [
+          "missing",
+          "skipped",
+          "draft",
+          "approved",
+          "exported"
+        ]
+      }
+    },
+    "segments": {
+      "type": "object",
+      "required": [
+        "total",
+        "approved",
+        "current",
+        "version"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "approved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "clip": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "required": [
+        "done"
+      ],
+      "properties": {
+        "done": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "assets",
+              "images",
+              "voice",
+              "voice_review",
+              "composite",
+              "assembly",
+              "preview",
+              "layout",
+              "render",
+              "final"
+            ]
+          }
+        },
+        "plan": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "string"
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "tracked": {
+          "type": "boolean"
+        },
+        "reuse_plan": {
+          "type": "boolean"
+        },
+        "reuse_docs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "reuse_marks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "suffix": {
+      "type": "string",
+      "pattern": "^(_v[0-9]+)?$"
+    },
+    "legacy_hint": {
+      "type": "string"
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resume_note": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "next_action": {
+      "type": "string"
+    },
+    "workflow": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "workflow_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "provided",
+          "verified",
+          "invalid",
+          "missing",
+          "not_required"
+        ]
+      }
+    },
+    "reuse_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

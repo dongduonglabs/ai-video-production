@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "assets": {
+    "01_Brand/ColorPalette/palette-pastel-dreamy.png": {
+      "name": "Bảng màu Pastel Dreamy",
+      "description": "Mẫu màu của phong cách pastel-dreamy.",
+      "tags": [
+        "bảng màu",
+        "phong cách"
+      ],
+      "builtin": true,
+      "sha256": "20fe8015977658010fcb08747d8ac3160992019a6ab6d0729e29eb4bd60c4f66"
+    },
+    "01_Brand/ColorPalette/palette-teal-orange.png": {
+      "name": "Bảng màu Cinematic Teal & Orange",
+      "description": "Mẫu màu của phong cách teal-orange.",
+      "tags": [
+        "bảng màu",
+        "phong cách"
+      ],
+      "builtin": true,
+      "sha256": "ce3f43e45819ba0ac0d800763586dcf79a45a2638720679aac2a9532ed18852f"
+    },
+    "01_Brand/ColorPalette/palette-vibrant.png": {
+      "name": "Bảng màu Vibrant Animation",
+      "description": "Mẫu màu của phong cách vibrant.",
+      "tags": [
+        "bảng màu",
+        "phong cách"
+      ],
+      "builtin": true,
+      "sha256": "deef6cef34c470b5a59d85adbe8e5e029792f98d211a49aa79b8e693ce1a9bc1"
+    },
+    "01_Brand/Fonts/Montserrat-ExtraBold.ttf": {
+      "name": "Montserrat ExtraBold",
+      "description": "Font mặc định cho chữ và phụ đề tiếng Việt.",
+      "tags": [
+        "font",
+        "phụ đề"
+      ],
+      "builtin": true,
+      "sha256": "d3ac6a843d3ba6d5cafd44cf39e437055c8aed7e261010f595f57d3c7b3e2c1b"
+    },
+    "02_Assets/Maps/vietnam/places.json": {
+      "name": "Tọa độ địa danh",
+      "description": "Điểm ghim gần đúng của thành phố và địa danh.",
+      "tags": [
+        "bản đồ",
+        "địa danh"
+      ],
+      "builtin": true
+    },
+    "02_Assets/Maps/vietnam/vn-map.json": {
+      "name": "Bản đồ Việt Nam",
+      "description": "Đường biên và tỉnh thành, có Hoàng Sa và Trường Sa.",
+      "tags": [
+        "bản đồ",
+        "việt nam"
+      ],
+      "builtin": true
+    },
+    "04_Templates/Formats/format-data.md": {
+      "name": "Định dạng Dữ liệu",
+      "description": "Cấu trúc và quy tắc của format data.",
+      "tags": [
+        "định dạng",
+        "mẫu"
+      ],
+      "builtin": true
+    },
+    "04_Templates/Formats/format-documentary.md": {
+      "name": "Định dạng Tài liệu",
+      "description": "Cấu trúc và quy tắc của format documentary.",
+      "tags": [
+        "định dạng",
+        "mẫu"
+      ],
+      "builtin": true
+    },
+    "04_Templates/Formats/format-explainer.md": {
+      "name": "Định dạng Giải thích",
+      "description": "Cấu trúc và quy tắc của format explainer.",
+      "tags": [
+        "định dạng",
+        "mẫu"
+      ],
+      "builtin": true
+    },
+    "04_Templates/Formats/format-place.md": {
+      "name": "Định dạng Địa danh",
+      "description": "Cấu trúc và quy tắc của format place.",
+      "tags": [
+        "định dạng",
+        "mẫu"
+      ],
+      "builtin": true
+    },
+    "04_Templates/Formats/format-story.md": {
+      "name": "Định dạng Kể chuyện",
+      "description": "Cấu trúc và quy tắc của format story.",
+      "tags": [
+        "định dạng",
+        "mẫu"
+      ],
+      "builtin": true
+    },
+    "05_AI/Prompts/character-variants.md": {
+      "name": "Prompt biến thể nhân vật",
+      "description": "Cách tạo ảnh chớp mắt và khẩu hình từ dáng có sẵn.",
+      "tags": [
+        "nhân vật",
+        "prompt"
+      ],
+      "builtin": true
+    },
+    "05_AI/Prompts/style-pastel-dreamy.md": {
+      "name": "Prompt phong cách Pastel Dreamy",
+      "description": "Khối phong cách và lưu ý cho pastel-dreamy.",
+      "tags": [
+        "phong cách",
+        "prompt"
+      ],
+      "builtin": true
+    },
+    "05_AI/Prompts/style-teal-orange.md": {
+      "name": "Prompt phong cách Cinematic Teal & Orange",
+      "description": "Khối phong cách và lưu ý cho teal-orange.",
+      "tags": [
+        "phong cách",
+        "prompt"
+      ],
+      "builtin": true
+    },
+    "05_AI/Prompts/style-vibrant.md": {
+      "name": "Prompt phong cách Vibrant Animation",
+      "description": "Khối phong cách và lưu ý cho vibrant.",
+      "tags": [
+        "phong cách",
+        "prompt"
+      ],
+      "builtin": true
+    }
+  }
+}

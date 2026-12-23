@@ -1,0 +1,43 @@
+# Local creator profiles and media
+/.local/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Video projects live in their own repo (ai-video-projects), cloned into 06_Projects/ by ./setup.sh
+06_Projects/
+
+# Final exports (large; the source project can re-render them)
+07_Exports/**/*
+!07_Exports/**/
+!07_Exports/**/.gitkeep
+
+# Personal library files stay on this machine (scripts/asset_manager.py)
+0[1-5]_*/**/_personal/
+
+# Large media in shared folders (fonts, images, prompts, .md are committed)
+0[1-5]_*/**/*.mp3
+0[1-5]_*/**/*.wav
+0[1-5]_*/**/*.m4a
+0[1-5]_*/**/*.aac
+0[1-5]_*/**/*.flac
+0[1-5]_*/**/*.mp4
+0[1-5]_*/**/*.mov
+0[1-5]_*/**/*.webm
+
+# System
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# Local packages and assistant preferences
+/dist/
+.claude/settings.local.json
+
+# Local skill links created during setup
+/.agents/skills/*
+!/.agents/skills/setup/

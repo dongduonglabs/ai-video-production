@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "format": "explainer",
+  "tone": "Sáng rõ, dễ hiểu",
+  "style": "vibrant",
+  "platforms": [
+    "youtube"
+  ],
+  "formats": [
+    "16x9"
+  ],
+  "duration_sec": 90
+}
